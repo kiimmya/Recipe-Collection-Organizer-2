@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Panel | Olive &amp; Cream</title>
+
+    <link rel="stylesheet" th:href="@{/style.css}">
+
+</head>
+
+<body>
+
+<header class="header">
+
+    <div class="container header-content">
+
+        <a th:href="@{/}" class="logo">
+            Olive &amp; Cream
+        </a>
+
+        <nav class="navigation">
+
+            <a th:href="@{/}">
+                View Website
+            </a>
+
+            <form th:action="@{/logout}"
+                  method="post">
+
+                <button type="submit"
+                        class="btn btn-outline btn-small">
+
+                    Log out
+
+                </button>
+
+            </form>
+
+        </nav>
+
+    </div>
+
+</header>
+
+<main class="container">
+
+    <section class="admin-heading">
+
+        <div>
+
+            <h1>Manage Recipes</h1>
+
+            <p th:text="|Total recipes: ${#lists.size(recipes)}|">
+            </p>
+
+        </div>
+
+        <a th:href="@{/admin/new}"
+           class="btn">
+
+            + Add Recipe
+
+        </a>
+
+    </section>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+            <tr>
+
+                <th>ID</th>
+                <th>Recipe Name</th>
+                <th>Category</th>
+                <th>Cooking Time</th>
+                <th>Actions</th>
+
+            </tr>
+
+            </thead>
+
+            <tbody>
+
+            <tr th:each="recipe : ${recipes}">
+
+                <td th:text="${recipe.id}">
+                </td>
+
+                <td>
+
+                    <strong th:text="${recipe.name}">
+                    </strong>
+
+                </td>
+
+                <td th:text="${recipe.category.name}">
+                </td>
+
+                <td th:text="|${recipe.cookingTime} min|">
+                </td>
+
+                <td>
+
+                    <div class="actions">
+
+                        <!-- Edit button -->
+
+                        <a th:href="@{/admin/edit/{id}(id=${recipe.id})}"
+                           class="btn btn-outline btn-small">
+
+                            Edit
+
+                        </a>
+
+                        <!-- Delete button -->
+
+                        <form th:action="@{/admin/delete/{id}(id=${recipe.id})}"
+                              method="post"
+                              onsubmit="return confirm('Are you sure you want to delete this recipe?')">
+
+                            <button type="submit"
+                                    class="btn btn-delete btn-small">
+
+                                Delete
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+        <div class="empty-message"
+             th:if="${#lists.isEmpty(recipes)}">
+
+            <p>No recipes yet.</p>
+
+        </div>
+
+    </div>
+
+</main>
+
+<footer class="footer">
+
+    <p>Olive &amp; Cream © 2026</p>
+
+</footer>
+
+</body>
+
+</html>

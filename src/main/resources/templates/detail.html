@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${recipe.name} + ' | Olive & Cream'">
+    </title>
+
+    <link rel="stylesheet" th:href="@{/style.css}">
+
+</head>
+
+<body>
+
+<header class="header">
+
+    <div class="container header-content">
+
+        <a th:href="@{/}" class="logo">
+            Olive &amp; Cream
+        </a>
+
+        <nav class="navigation">
+
+            <a th:href="@{/}">Recipes</a>
+
+            <a th:href="@{/admin}">Admin</a>
+
+        </nav>
+
+    </div>
+
+</header>
+
+<main class="detail-container">
+
+    <a th:href="@{/}" class="back-link">
+
+        ← Back to recipes
+
+    </a>
+
+    <!-- Recipe image and information -->
+
+    <section class="detail-top">
+
+        <img th:src="@{/recipe-images/{id}(id=${recipe.id})}"
+             th:alt="${recipe.name}"
+             class="detail-image">
+
+        <div class="detail-info">
+
+            <span class="recipe-category"
+                  th:text="${recipe.category.name}">
+            </span>
+
+            <h1 th:text="${recipe.name}">
+            </h1>
+
+            <span class="time-badge"
+                  th:text="|Cooking time: ${recipe.cookingTime} min|">
+            </span>
+
+        </div>
+
+    </section>
+
+    <!-- Ingredients and instructions -->
+
+    <section class="detail-bottom">
+
+        <div class="ingredients-box">
+
+            <h2>Ingredients</h2>
+
+            <ul>
+
+                <li th:each="ingredient : ${recipe.ingredients}"
+                    th:text="${ingredient.name}">
+                </li>
+
+            </ul>
+
+        </div>
+
+        <div class="instructions">
+
+            <h2>Instructions</h2>
+
+            <p th:text="${recipe.description}">
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+
+    <p>Olive &amp; Cream © 2026</p>
+
+</footer>
+
+</body>
+
+</html>
