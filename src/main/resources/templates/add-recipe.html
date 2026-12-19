@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Add New Recipe</title>
+</head>
+
+<body>
+
+<h2>Add New Recipe</h2>
+
+<form th:action="@{/ui/recipes/save}"
+      th:object="${recipe}"
+      method="post">
+
+    <p>
+        <label>Name:</label><br>
+        <input type="text"
+               th:field="*{name}"
+               required>
+    </p>
+
+    <p>
+        <label>Category:</label><br>
+
+        <select th:field="*{category}" required>
+
+            <option value="">Select category</option>
+
+            <option value="Main Courses">
+                Main Courses
+            </option>
+
+            <option value="Desserts">
+                Desserts
+            </option>
+
+            <option value="Pastry">
+                Pastry
+            </option>
+
+        </select>
+    </p>
+
+    <p>
+        <label>Cooking Time (minutes):</label><br>
+
+        <input type="number"
+               th:field="*{cookingTime}"
+               min="1"
+               required>
+    </p>
+
+    <p>
+        <label>Ingredients:</label><br>
+
+        <textarea th:field="*{ingredients}"
+                  rows="4"
+                  cols="40"
+                  required></textarea>
+    </p>
+
+    <p>
+        <label>Description:</label><br>
+
+        <textarea th:field="*{description}"
+                  rows="5"
+                  cols="40"></textarea>
+    </p>
+
+    <button type="submit">
+        Save Recipe
+    </button>
+
+    <a th:href="@{/ui/recipes}">
+        Cancel
+    </a>
+
+</form>
+
+</body>
+</html>>

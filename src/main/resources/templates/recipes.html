@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Recipe Collection Organizer</title>
+</head>
+
+<body>
+
+<h2>Recipe Collection Organizer</h2>
+
+<p>
+    <a th:href="@{/ui/recipes/new}">
+        Add New Recipe
+    </a>
+</p>
+
+<table border="1" cellpadding="8" cellspacing="0">
+
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Cooking Time (min)</th>
+        <th>Ingredients</th>
+        <th>Description</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+
+    <tbody>
+
+    <tr th:each="recipe : ${recipes}">
+
+        <td th:text="${recipe.id}"></td>
+
+        <td th:text="${recipe.name}"></td>
+
+        <td th:text="${recipe.category}"></td>
+
+        <td th:text="${recipe.cookingTime}"></td>
+
+        <td th:text="${recipe.ingredients}"></td>
+
+        <td th:text="${recipe.description}"></td>
+
+        <td>
+
+            <a th:href="@{/ui/recipes/edit/{id}(id=${recipe.id})}">
+                Edit
+            </a>
+
+            <a th:href="@{/ui/recipes/delete/{id}(id=${recipe.id})}"
+               onclick="return confirm('Are you sure you want to delete this recipe?')">
+                Delete
+            </a>
+
+        </td>
+
+    </tr>
+
+    </tbody>
+
+</table>
+
+</body>
+</html>
