@@ -1,124 +1,120 @@
 package com.example.demo.service;
 
+import com.example.demo.model.Category;
+import com.example.demo.model.Ingredient;
 import com.example.demo.model.Recipe;
+import com.example.demo.model.RecipeForm;
+import com.example.demo.repository.RecipeRepository;
 
 import org.springframework.stereotype.Service;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.BeanPropertyRowMapper;
-import org.springframework.jdbc.support.GeneratedKeyHolder;
-import org.springframework.jdbc.support.KeyHolder;
-import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
-import java.sql.PreparedStatement;
-import java.sql.Statement;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 
 @Service
 public class RecipeService {
 
-    private final JdbcTemplate jdbcTemplate;
+    private final RecipeRepository repository;
 
-    public RecipeService(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
+    private final RecipeImageService imageService;
+
+    public RecipeService(RecipeRepository repository, RecipeImageService imageService) {
+        this.repository = repository;
+        this.imageService = imageService;
     }
 
-    public List<Recipe> getAllRecipes() {
-        String sql = "SELECT * FROM recipes ORDER BY id";
-        return jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(Recipe.class));
+    // Получение категорий
+    public List<Category> categories() {
+        return repository.categories();
     }
 
+    // Получение и фильтрация рецептов
+    public List<Recipe> list(Integer categoryId) {
+        return repository.list(categoryId);
+    }
 
-    public Recipe getRecipeById(int id) {
-        String sql = "SELECT * FROM recipes WHERE id = ?";
-        try {
-            return jdbcTemplate.queryForObject(sql, new BeanPropertyRowMapper<>(Recipe.class), id);
-        } catch (EmptyResultDataAccessException e) {
-            return null;
+    // Получение рецепта по ID
+    public Recipe get(int id) {
+        return repository.find(id).orElseThrow(() -> new RecipeNotFoundException("Recipe not found."));
+    }
+
+    // Добавление и редактирование
+    @Transactional
+    public Recipe save(Integer id, RecipeForm form) {
+
+        // Проверка существования рецепта
+        if (id != null) {
+            get(id);
         }
-    }
+        // Проверка названия
+        if (form.name() == null || form.name().isBlank() || form.name().length() > 100) {
+            throw new InvalidRecipeException("Enter a recipe name up to 100 characters.");
+        }
+        // Проверка времени приготовления
+        if (form.cookingTime() == null || form.cookingTime() <= 0) {
+            throw new InvalidRecipeException("Cooking time must be positive.");
+        }
+        // Проверка категории
+        Category category = categories().stream().filter(c -> Objects.equals(c.id(), form.categoryId())).findFirst().orElseThrow(() ->
+                        new InvalidRecipeException("Please select a valid category."));
 
-
-    public Recipe addRecipe(Recipe recipe) {
-        validateRecipe(recipe);
-        String sql = """
-                INSERT INTO recipes
-                (name, category, cooking_time,
-                 ingredients, description)
-                VALUES (?, ?, ?, ?, ?)
-                """;
-
-        KeyHolder keyHolder = new GeneratedKeyHolder();
-
-        jdbcTemplate.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
-
-            ps.setString(1, recipe.getName());
-            ps.setString(2, recipe.getCategory());
-            ps.setInt(3, recipe.getCookingTime());
-            ps.setString(4, recipe.getIngredients());
-            ps.setString(5, recipe.getDescription());
-
-            return ps;
-        }, keyHolder);
-
-        recipe.setId(keyHolder.getKey().intValue());
-        return recipe;
-    }
-
-
-    public Recipe updateRecipe(int id, Recipe recipe) {
-        if (getRecipeById(id) == null) {
-            return null;
+        // Проверка описания
+        if (form.description() == null ||
+                form.description().isBlank() ||
+                form.description().length() > 4000) {
+            throw new InvalidRecipeException("Enter cooking instructions up to 4000 characters.");
         }
 
-        validateRecipe(recipe);
+        // Преобразование строки в список ингредиентов
+        List<Ingredient> ingredients = Arrays.stream(
+                        Objects.toString(form.ingredients(), "").split(","))
+                .map(String::strip)
+                .filter(item -> !item.isBlank())
+                .map(item -> item.toLowerCase(Locale.ROOT))
+                .distinct()
+                .map(Ingredient::new)
+                .toList();
 
-        String sql = """
-                UPDATE recipes
-                SET name = ?,
-                    category = ?,
-                    cooking_time = ?,
-                    ingredients = ?,
-                    description = ?
-                WHERE id = ?
-                """;
+        // Проверка ингредиентов
+        if (ingredients.isEmpty()) {
+            throw new InvalidRecipeException("Add at least one ingredient.");
+        }
 
-        int rows = jdbcTemplate.update(
-                sql,
-                recipe.getName(),
-                recipe.getCategory(),
-                recipe.getCookingTime(),
-                recipe.getIngredients(),
-                recipe.getDescription(),
-                id
+        if (ingredients.stream().anyMatch(item -> item.name().length() > 100)) {
+            throw new InvalidRecipeException("An ingredient cannot exceed 100 characters.");
+        }
+
+        // Создание объекта рецепта
+        Recipe recipe = new Recipe(
+                id == null ? 0 : id,
+                form.name().strip(),
+                category,
+                form.cookingTime(),
+                ingredients,
+                form.description().strip()
         );
 
-        if (rows == 0) {
-            return null;
-        }
-
-        return getRecipeById(id);
+        // Сохранение рецепта в базе
+        int savedId = repository.save(recipe);
+        return get(savedId);
     }
 
-
-    public boolean deleteRecipe(int id) {
-        String sql = "DELETE FROM recipes WHERE id = ?";
-        int rows = jdbcTemplate.update(sql, id);
-        return rows > 0;
+    // Удаление рецепта
+    public void delete(int id) {
+        if (!repository.delete(id)) {
+            throw new RecipeNotFoundException("Recipe not found.");
+        }
     }
 
-
-    private void validateRecipe(Recipe recipe) {
-        if (recipe.getName() == null || recipe.getName().isBlank()) {
-            throw new IllegalArgumentException("Recipe name cannot be empty.");
-        }
-
-        if (recipe.getCategory() == null || recipe.getCategory().isBlank()) {
-            throw new IllegalArgumentException("Category cannot be empty.");
-        }
-
-        if (recipe.getCookingTime() <= 0) {
-            throw new IllegalArgumentException("Cooking time must be positive.");
-        }
+    // Сохранение рецепта вместе с фотографией
+    @Transactional
+    public Recipe saveWithImage(Integer id, RecipeForm form, MultipartFile image) {
+        Recipe savedRecipe = save(id, form);
+        imageService.saveImage(savedRecipe.id(), image);
+        return savedRecipe;
     }
 }

@@ -1,69 +1,141 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
 
 <head>
+
     <meta charset="UTF-8">
-    <title>Recipe Collection Organizer</title>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Olive &amp; Cream</title>
+
+    <link rel="stylesheet" th:href="@{/style.css}">
+
 </head>
 
 <body>
 
-<h2>Recipe Collection Organizer</h2>
+<header class="header">
 
-<p>
-    <a th:href="@{/ui/recipes/new}">
-        Add New Recipe
-    </a>
-</p>
+    <div class="container header-content">
 
-<table border="1" cellpadding="8" cellspacing="0">
+        <a th:href="@{/}" class="logo">
+            Olive &amp; Cream
+        </a>
 
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Category</th>
-        <th>Cooking Time (min)</th>
-        <th>Ingredients</th>
-        <th>Description</th>
-        <th>Actions</th>
-    </tr>
-    </thead>
+        <nav class="navigation">
 
-    <tbody>
-
-    <tr th:each="recipe : ${recipes}">
-
-        <td th:text="${recipe.id}"></td>
-
-        <td th:text="${recipe.name}"></td>
-
-        <td th:text="${recipe.category}"></td>
-
-        <td th:text="${recipe.cookingTime}"></td>
-
-        <td th:text="${recipe.ingredients}"></td>
-
-        <td th:text="${recipe.description}"></td>
-
-        <td>
-
-            <a th:href="@{/ui/recipes/edit/{id}(id=${recipe.id})}">
-                Edit
+            <a th:href="@{/}">
+                Recipes
             </a>
 
-            <a th:href="@{/ui/recipes/delete/{id}(id=${recipe.id})}"
-               onclick="return confirm('Are you sure you want to delete this recipe?')">
-                Delete
+            <a th:href="@{/admin}">
+                Admin
             </a>
 
-        </td>
+        </nav>
 
-    </tr>
+    </div>
 
-    </tbody>
+</header>
 
-</table>
+<main class="container">
+
+    <!-- Main heading -->
+
+    <section class="hero">
+
+        <h1>
+            What are we <em>cooking?</em>
+        </h1>
+
+        <p>
+            Simple recipes for everyday moments.
+        </p>
+
+    </section>
+
+    <!-- Category filters -->
+
+    <nav class="categories">
+
+        <a th:href="@{/}"
+           class="category-button"
+           th:classappend="${selected == null} ? 'active' : ''">
+
+            All Recipes
+
+        </a>
+
+        <a th:each="category : ${categories}"
+           th:href="@{/recipes(category=${category.id})}"
+           class="category-button"
+           th:classappend="${selected == category.id} ? 'active' : ''"
+           th:text="${category.name}">
+
+        </a>
+
+    </nav>
+
+    <!-- Recipe cards -->
+
+    <section class="recipe-grid">
+
+        <a th:each="recipe : ${recipes}"
+           th:href="@{/recipes/{id}(id=${recipe.id})}"
+           class="recipe-card">
+
+            <img th:src="@{/recipe-images/{id}(id=${recipe.id})}"
+                 th:alt="${recipe.name}"
+                 class="recipe-image"
+                 loading="lazy">
+
+            <div class="recipe-content">
+
+                <span class="recipe-category"
+                      th:text="${recipe.category.name}">
+                </span>
+
+                <h2 th:text="${recipe.name}">
+                </h2>
+
+                <div class="recipe-footer">
+
+                    <span class="cooking-time"
+                          th:text="|${recipe.cookingTime} min|">
+                    </span>
+
+                    <span class="view-recipe">
+                        View recipe →
+                    </span>
+
+                </div>
+
+            </div>
+
+        </a>
+
+    </section>
+
+    <!-- Empty category -->
+
+    <div class="empty-message"
+         th:if="${#lists.isEmpty(recipes)}">
+
+        <p>No recipes found in this category.</p>
+
+    </div>
+
+</main>
+
+<footer class="footer">
+
+    <p>Olive &amp; Cream © 2026</p>
+
+</footer>
 
 </body>
+
 </html>
